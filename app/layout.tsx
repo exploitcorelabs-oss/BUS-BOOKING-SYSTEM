@@ -4,6 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "SafariPass | Tanzania Bus Booking",
   description: "Compare verified coaches, select seats and book Tanzania bus travel.",
+  icons: { icon: "/safaripass-logo.svg" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

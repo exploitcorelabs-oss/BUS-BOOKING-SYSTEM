@@ -1,0 +1,3 @@
+import { getOperators,saveOperators } from "../../lib/local-store";
+export async function GET(){return Response.json(await getOperators())}
+export async function POST(request:Request){try{const body=await request.json();if(!body.name?.trim())return Response.json({error:"Operator name is required."},{status:400});const operators=await getOperators();const operator={id:body.id||crypto.randomUUID(),name:body.name.trim(),active:body.active!==false};await saveOperators([...operators,operator]);return Response.json(operator,{status:201})}catch(error){return Response.json({error:error instanceof Error?error.message:"Unable to save operator"},{status:500})}}

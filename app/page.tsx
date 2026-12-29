@@ -39,9 +39,9 @@ export default function Home() {
           </div>
         </section>
         <section className="section"><div className="container">
-          <div className="section-head"><div><h2>Popular routes</h2><p>Frequent departures on the journeys travelers love.</p></div><a href="/trips" style={{color:"var(--blue)",fontWeight:700}}>View all routes →</a></div>
+          <div className="section-head"><div><h2>Popular routes</h2><p>Frequent departures on the journeys travelers love.</p></div><a href="/routes" style={{color:"var(--blue)",fontWeight:700}}>View all routes →</a></div>
           <div className="route-grid">
-            {[["Arusha","Dar es Salaam","TZS 55,000"],["Moshi","Dar es Salaam","TZS 52,000"],["Dodoma","Dar es Salaam","TZS 35,000"]].map(r=><a href="/trips" className="route-card" key={r[0]}><div><strong>{r[0]} → {r[1]}</strong><small>Daily departures</small></div><div className="route-price">{r[2]}<span>from</span></div></a>)}
+            {[["Arusha","Dar es Salaam"],["Moshi","Dar es Salaam"],["Dodoma","Dar es Salaam"]].map(r=><a href="/routes" className="route-card" key={r[0]}><div><strong>{r[0]} → {r[1]}</strong><small>View route details</small></div><div className="route-price">Explore<span>route</span></div></a>)}
           </div>
         </div></section>
         <section className="section section-soft"><div className="container">

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SafariPass logo">
+  <defs>
+    <linearGradient id="g" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1F6FFF"/>
+      <stop offset="1" stop-color="#0D3D91"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#g)"/>
+  <path d="M15 23.5c0-4 3.2-7.5 7.5-7.5h19c4.3 0 7.5 3.5 7.5 7.5v20c0 2-1.5 3.5-3.5 3.5h-27c-2 0-3.5-1.5-3.5-3.5v-20Z" fill="#fff"/>
+  <path d="M20 25h24v10H20z" fill="#DCEAFF"/>
+  <circle cx="23" cy="48" r="4" fill="#fff"/>
+  <circle cx="41" cy="48" r="4" fill="#fff"/>
+  <path d="M22 29h5M37 29h5" stroke="#155EEF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M27 40h10" stroke="#155EEF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M47 12l5-5M51 16l7-2" stroke="#67D7FF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

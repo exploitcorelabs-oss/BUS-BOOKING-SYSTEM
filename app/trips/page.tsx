@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter,useSearchParams } from "next/navigation";
 import { Header, Footer } from "../components";
 
 type Bus = {id:number;operator:string;className:string;departure:string;arrival:string;duration:string;price:number;rating:number;amenities:string[];booked:string[]};
@@ -16,7 +16,10 @@ const money=(n:number)=>`TZS ${n.toLocaleString("en-US")}`;
 
 function TripsContent(){
  const params=useSearchParams();
+ const router=useRouter();
  const from=params.get("from")||"Arusha",to=params.get("to")||"Dar es Salaam";
+ const travelDate=params.get("date")||"";
+ const [requestedDate,setRequestedDate]=useState(()=>new Date(Date.now()+86400000).toISOString().slice(0,10));
  const [filter,setFilter]=useState("All");
  const [bus,setBus]=useState<Bus|null>(null);
  const [seats,setSeats]=useState<string[]>([]);
@@ -32,6 +35,22 @@ function TripsContent(){
   setTicket(data);setBus(null);setSeats([]);
  };
  const toggle=(id:string)=>setSeats(s=>s.includes(id)?s.filter(x=>x!==id):s.length<6?[...s,id].sort():s);
+ const searchDate=(e:React.FormEvent)=>{
+  e.preventDefault();
+  router.push(`/trips?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${requestedDate}`);
+ };
+ if(!travelDate){
+  return <><Header/><main>
+   <section className="page-hero"><div className="container"><div className="eyebrow">Choose your journey</div><h1>Select a travel date</h1><p>Choose a date before viewing available bus services.</p></div></section>
+   <section className="content"><div className="container"><form className="form-card" style={{maxWidth:620,margin:"0 auto"}} onSubmit={searchDate}>
+    <h2>Travel details</h2><div className="form-grid" style={{marginTop:18}}>
+     <div className="field"><label>From</label><input value={from} readOnly/></div>
+     <div className="field"><label>To</label><input value={to} readOnly/></div>
+     <div className="field" style={{gridColumn:"1/-1"}}><label>Travel date*</label><input type="date" min={new Date().toISOString().slice(0,10)} value={requestedDate} onChange={e=>setRequestedDate(e.target.value)} required/></div>
+    </div><button className="btn btn-primary btn-full" type="submit">View available buses</button>
+   </form></div></section>
+  </main><Footer/></>;
+ }
  return <><Header/><main>
   <section className="page-hero"><div className="container"><div className="eyebrow">Available departures</div><h1>{from} → {to}</h1><p>{params.get("date")||"Choose a travel date"} · 5 trusted coach services</p></div></section>
   <section className="content"><div className="container">

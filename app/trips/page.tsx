@@ -23,16 +23,15 @@ function TripsContent(){
  const [filter,setFilter]=useState("All");
  const [bus,setBus]=useState<Bus|null>(null);
  const [seats,setSeats]=useState<string[]>([]);
- const [name,setName]=useState("");
- const [phone,setPhone]=useState("");
- const [ticket,setTicket]=useState<any>(null);
  const filtered=useMemo(()=>filter==="All"?BUSES:BUSES.filter(b=>b.className===filter),[filter]);
- const confirm=()=>{
-  if(!bus||!name.trim()||!phone.trim()||!seats.length)return;
-  const data={ref:`SP-${Math.floor(100000+Math.random()*900000)}`,from,to,date:params.get("date")||new Date().toISOString().slice(0,10),bus,seats,name:name.trim(),total:bus.price*seats.length};
-  const old=JSON.parse(localStorage.getItem("safaripass-tickets")||"[]");
-  localStorage.setItem("safaripass-tickets",JSON.stringify([data,...old]));
-  setTicket(data);setBus(null);setSeats([]);
+ const continueToPassengers=()=>{
+  if(!bus||!seats.length)return;
+  const boardingPoints=[`${from} Terminal`,`${from} Central Bus Station`];
+  const droppingPoints=[`${to} Terminal`,`${to} Central Bus Station`];
+  sessionStorage.setItem("safaripass-booking",JSON.stringify({
+   from,to,date:travelDate,bus,seats,boardingPoints,droppingPoints,total:bus.price*seats.length
+  }));
+  router.push("/passenger");
  };
  const toggle=(id:string)=>setSeats(s=>s.includes(id)?s.filter(x=>x!==id):s.length<6?[...s,id].sort():s);
  const searchDate=(e:React.FormEvent)=>{
@@ -68,10 +67,9 @@ function TripsContent(){
    <div className="amenities" style={{marginBottom:12}}><span style={{background:"#dce8ff",color:"var(--blue)"}}>Selected</span><span>Available</span><span style={{background:"#dce1ea"}}>Booked</span></div>
    <div className="seat-map">{Array.from({length:9},(_,i)=>i+1).map(r=><div className="seat-row" key={r}>{["A","B"].map(c=>{const id=r+c;return <button key={id} disabled={bus.booked.includes(id)} className={`seat ${bus.booked.includes(id)?"booked":seats.includes(id)?"selected":""}`} onClick={()=>toggle(id)}>{id}</button>})}<span/>{["C","D"].map(c=>{const id=r+c;return <button key={id} disabled={bus.booked.includes(id)} className={`seat ${bus.booked.includes(id)?"booked":seats.includes(id)?"selected":""}`} onClick={()=>toggle(id)}>{id}</button>})}</div>)}</div>
   </div><div className="summary"><h3>Booking summary</h3><div className="summary-line"><span>Seats</span><strong>{seats.join(", ")||"None selected"}</strong></div><div className="summary-line"><span>Fare per seat</span><strong>{money(bus.price)}</strong></div><div className="summary-total"><span>Total</span><span style={{color:"var(--blue)"}}>{money(bus.price*seats.length)}</span></div>
-   <div className="field" style={{marginTop:18}}><label>Passenger name</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Full name" /></div><div className="field"><label>Phone number</label><input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+255 7XX XXX XXX" /></div><button className="btn btn-primary btn-full" disabled={!seats.length||!name.trim()||!phone.trim()} onClick={confirm}>Confirm & issue ticket</button>
+   <button className="btn btn-primary btn-full" style={{marginTop:18}} disabled={!seats.length} onClick={continueToPassengers}>Continue to passenger details →</button>
   </div></div>
  </div></div>}
- {ticket&&<div className="modal-backdrop"><div className="ticket"><div className="ticket-top"><div style={{fontSize:30}}>✓</div><h2>E-ticket confirmed</h2><div className="ticket-ref">REF: {ticket.ref}</div></div><div className="ticket-body"><div style={{display:"flex",justifyContent:"space-between",fontFamily:"Manrope",fontWeight:800}}><span>{ticket.from}</span><span>→</span><span>{ticket.to}</span></div><div className="ticket-grid"><div><small>Passenger</small><strong>{ticket.name}</strong></div><div><small>Operator</small><strong>{ticket.bus.operator}</strong></div><div><small>Date & departure</small><strong>{ticket.date} · {ticket.bus.departure}</strong></div><div><small>Seats</small><strong>{ticket.seats.join(", ")}</strong></div></div><div className="summary-total"><span>Total paid</span><strong>{money(ticket.total)}</strong></div><button className="btn btn-dark btn-full" style={{marginTop:20}} onClick={()=>{setTicket(null);window.print()}}>Print ticket</button><button className="btn btn-full" style={{marginTop:8}} onClick={()=>setTicket(null)}>Done</button></div></div></div>}
  </>;
 }
 export default function Trips(){return <Suspense fallback={<div>Loading trips…</div>}><TripsContent/></Suspense>}

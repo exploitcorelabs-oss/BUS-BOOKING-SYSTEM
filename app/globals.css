@@ -150,6 +150,11 @@ h1,h2,h3 { font-family:"Manrope",sans-serif; margin:0; }
 .passenger-layout { display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start }
 .form-card,.summary-card { border:1px solid var(--line);border-radius:16px;background:#fff;padding:24px }
 .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:14px }
+.passenger-form { min-width:0 }
+.passenger-card { border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px }
+.passenger-card-head { display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px }
+.passenger-card-head h3 { margin:0;font-size:18px }
+.passenger-card-head strong { color:var(--blue);white-space:nowrap }
 .summary-card { position:sticky;top:98px }
 .summary-card h2 { font-size:20px;margin-bottom:18px }
 .error-text { color:#b42318;font-size:12px;margin-top:-8px;margin-bottom:8px }

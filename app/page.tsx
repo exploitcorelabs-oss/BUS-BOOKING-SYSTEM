@@ -11,10 +11,19 @@ export default function Home() {
   const [from,setFrom] = useState("Arusha");
   const [to,setTo] = useState("Dar es Salaam");
   const [date,setDate] = useState(() => new Date(Date.now()+86400000).toISOString().slice(0,10));
+  const [searching,setSearching] = useState(false);
+  const [searchError,setSearchError] = useState("");
   const search = (e: React.FormEvent) => {
     e.preventDefault();
-    if (from === to) return;
-    router.push(`/trips?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${date}`);
+    if (from === to) {
+      setSearchError("Choose two different destinations.");
+      return;
+    }
+    setSearchError("");
+    setSearching(true);
+    window.setTimeout(()=>{
+      router.push(`/trips?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${date}`);
+    },350);
   };
   return (
     <>
@@ -28,20 +37,28 @@ export default function Home() {
               <p>Compare trusted coach operators, choose your perfect seat and receive an instant digital ticket. No queues. No uncertainty.</p>
               <div className="trust-row"><span><i>✓</i> Verified operators</span><span><i>✓</i> Secure booking</span><span><i>✓</i> Instant e-ticket</span></div>
             </div>
-            <form className="search-card" onSubmit={search}>
+            <form className="search-card" onSubmit={search} aria-busy={searching}>
               <h2>Where are you going?</h2>
-              <div className="field"><label>From</label><select value={from} onChange={e=>setFrom(e.target.value)}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></div>
-              <button type="button" className="swap" onClick={()=>{setFrom(to);setTo(from)}} style={{height:36,marginBottom:13}}>⇅ Swap destinations</button>
-              <div className="field"><label>To</label><select value={to} onChange={e=>setTo(e.target.value)}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></div>
-              <div className="field"><label>Travel date</label><input type="date" min={new Date().toISOString().slice(0,10)} value={date} onChange={e=>setDate(e.target.value)} required /></div>
-              <button className="btn btn-primary btn-full" type="submit">Search buses →</button>
+              <div className="field"><label>From</label><select value={from} disabled={searching} onChange={e=>{setFrom(e.target.value);setSearchError("")}}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></div>
+              <button type="button" className="swap" disabled={searching} onClick={()=>{setFrom(to);setTo(from);setSearchError("")}} style={{height:36,marginBottom:13}}>⇅ Swap destinations</button>
+              <div className="field"><label>To</label><select value={to} disabled={searching} onChange={e=>{setTo(e.target.value);setSearchError("")}}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></div>
+              <div className="field"><label>Travel date</label><input type="date" min={new Date().toISOString().slice(0,10)} value={date} disabled={searching} onChange={e=>setDate(e.target.value)} required /></div>
+              {searchError&&<div className="search-error" role="alert">{searchError}</div>}
+              <button className="btn btn-primary btn-full" type="submit" disabled={searching}>
+                {searching?<><span className="button-spinner" aria-hidden="true"/>Finding available buses…</>:<>Search buses →</>}
+              </button>
+              {searching&&<div className="search-feedback" role="status" aria-live="polite">
+                <div><span className="feedback-dot active"/>Search schedules</div>
+                <div><span className="feedback-dot"/>Choose your seat</div>
+                <div><span className="feedback-dot"/>Passenger details</div>
+              </div>}
             </form>
           </div>
         </section>
         <section className="section"><div className="container">
           <div className="section-head"><div><h2>Popular routes</h2><p>Frequent departures on the journeys travelers love.</p></div><a href="/routes" style={{color:"var(--blue)",fontWeight:700}}>View all routes →</a></div>
           <div className="route-grid">
-            {[["Arusha","Dar es Salaam"],["Moshi","Dar es Salaam"],["Dodoma","Dar es Salaam"]].map(r=><a href="/routes" className="route-card" key={r[0]}><div><strong>{r[0]} → {r[1]}</strong><small>View route details</small></div><div className="route-price">Explore<span>route</span></div></a>)}
+            {[["Arusha","Dar es Salaam"],["Moshi","Dar es Salaam"],["Dodoma","Dar es Salaam"]].map(r=><a href={`/trips?from=${encodeURIComponent(r[0])}&to=${encodeURIComponent(r[1])}&date=${date}`} className="route-card" key={r[0]}><div><strong>{r[0]} → {r[1]}</strong><small>View available buses</small></div><div className="route-price">Explore<span>route</span></div></a>)}
           </div>
         </div></section>
         <section className="section section-soft"><div className="container">
